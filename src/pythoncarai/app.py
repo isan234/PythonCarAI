@@ -4,9 +4,12 @@ from __future__ import annotations
 
 import csv
 import itertools
+import shutil
 import tempfile
+from io import BytesIO
 from pathlib import Path
 from typing import List, Optional, Tuple
+from zipfile import ZIP_DEFLATED, ZipFile
 
 import streamlit as st
 
@@ -108,12 +111,27 @@ def main() -> None:
             preview_rows = _preview_rows(csv_path)
             csv_bytes = csv_path.read_bytes()
 
+            zip_buffer = BytesIO()
+            with ZipFile(zip_buffer, "w", ZIP_DEFLATED) as zip_file:
+                for file_path in output_dir.rglob("*"):
+                    if file_path.is_file():
+                        arcname = file_path.relative_to(output_dir)
+                        zip_file.write(file_path, arcname)
+            zip_bytes = zip_buffer.getvalue()
+
             st.success("Detection run completed!")
             st.download_button(
                 "Download detections CSV",
                 data=csv_bytes,
                 file_name=f"{Path(uploaded_video.name).stem}_detections.csv",
                 mime="text/csv",
+            )
+
+            st.download_button(
+                "Download all outputs (ZIP)",
+                data=zip_bytes,
+                file_name=f"{Path(uploaded_video.name).stem}_pythoncarai_outputs.zip",
+                mime="application/zip",
             )
 
             if preview_rows:
@@ -132,6 +150,7 @@ def main() -> None:
                     st.info("No annotated frames were generated.")
 
             temp_path.unlink(missing_ok=True)
+            shutil.rmtree(output_dir, ignore_errors=True)
 
 
 if __name__ == "__main__":  # pragma: no cover - Streamlit executes this script directly
