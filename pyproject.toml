@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pythoncarai"
+version = "0.1.0"
+description = "Vehicle detection utilities for multi-hour CCTV archives"
+readme = "README.md"
+authors = [{name = "PythonCarAI"}]
+requires-python = ">=3.9"
+dependencies = [
+    "ultralytics>=8.0.0",
+    "opencv-python>=4.7.0",
+    "numpy>=1.23",
+    "streamlit>=1.31",
+]
+
+[project.scripts]
+pythoncarai = "pythoncarai.cli:main"
